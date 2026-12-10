@@ -169,7 +169,7 @@ html.retro #playBtn{display:inline-block}
 .arc-btns button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
 .arc-hud{display:flex;justify-content:space-between;font-size:11px;margin:0 2px 10px;color:#C2C3C7}
 .arc-hud b{color:#FFEC27;font-weight:400}
-.arc-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#1D2B53;border:3px solid #5F574F;touch-action:manipulation}
+.arc-cv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#0B1E3F;border:3px solid #5F574F;touch-action:manipulation}
 .arc-help{margin:12px 0 0;font-size:9px;color:#C2C3C7;line-height:1.8}
 @keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes wob{50%{transform:rotate(-3deg)}}
@@ -303,9 +303,9 @@ html.retro #playBtn{display:inline-block}
 <div class="arc-btns"><button type="button" class="arc-play">▶ PLAY GAME</button><button type="button" class="arc-site">EXPLORE 8-BIT SITE</button></div>
 </div>
 <div class="arc-game" hidden>
-<div class="arc-hud"><span>SCORE <b class="arc-score">0</b></span><span>HI <b class="arc-hi">0</b></span></div>
-<canvas class="arc-cv" width="640" height="200" aria-label="Beluga jump game"></canvas>
-<p class="arc-help">SPACE / ↑ / TAP to jump · dodge Reviewer 2 · ESC to exit</p>
+<div class="arc-hud"><span>IDEAS <b class="arc-score">0</b></span><span>BEST <b class="arc-hi">0</b></span></div>
+<canvas class="arc-cv" width="640" height="200" aria-label="Beluga deep-sea idea hunt game"></canvas>
+<p class="arc-help">SPACE / ↑ / TAP to swim up · collect ideas · ESC to exit</p>
 </div>
 </div>
 </div>
@@ -382,52 +382,72 @@ window.scrollTo(0,0)};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();const v=b.dataset.go;if(location.hash.slice(1)!==v)history.pushState(null,"",v==="home"?location.pathname:"#"+v);go(v)}});
 window.addEventListener("popstate",()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
-/* ===== Secret level: SURPRISE splash + Beluga jump game ===== */
+/* ===== Secret level: SURPRISE splash + Beluga deep-sea idea hunt ===== */
 const Arcade=(()=>{
 const box=document.getElementById("arcade"), splash=box.querySelector(".arc-splash"), game=box.querySelector(".arc-game");
 const cv=box.querySelector(".arc-cv"), g=cv.getContext("2d"), scoreEl=box.querySelector(".arc-score"), hiEl=box.querySelector(".arc-hi");
-const W=cv.width, H=cv.height, GROUND=170, S=3;
+const W=cv.width, H=cv.height, FLOOR=176, S=3;
 const BEL=["...ooooo........",".oowwwwwoo......","owwwwwwwwwoo....","owewwwwwwwwwo..o","owwwwwwwwwwwwooo","owwwwwwwwwwwwwo.",".owwwwwwwwwwwwoo","..oowwowwwwooo.o","....oooooooo...."];
 const COL={o:"#1D2B53",w:"#FFF1E8",e:"#1D2B53"};
-const store={get(){try{return +(localStorage.getItem("belugaHi")||0)}catch(e){return 0}},set(v){try{localStorage.setItem("belugaHi",v)}catch(e){}}};
-let hi=store.get(), raf=0, state="idle", p, obs, stars, t, speed, score, last;
+const store={get(){try{return +(localStorage.getItem("belugaIdeas")||0)}catch(e){return 0}},set(v){try{localStorage.setItem("belugaIdeas",v)}catch(e){}}};
+let hi=store.get(), raf=0, state="idle", p, obs, ideas, bubbles, t, speed, found, lastObs, lastIdea, pop;
 hiEl.textContent=hi;
-const reset=()=>{ p={x:60,y:GROUND-27,vy:0,w:48,h:27}; obs=[]; t=0; speed=5; score=0; last=0;
-  stars=Array.from({length:24},()=>({x:Math.random()*W,y:Math.random()*120,s:Math.random()<.3?2:1})); };
-const jump=()=>{ if(state==="over"){ reset(); state="run"; return; } if(state!=="run") return;
-  if(p.y>=GROUND-p.h-0.5) p.vy=-11.5; };
-const spawn=()=>{ const tall=Math.random()<.35; obs.push({x:W+10,w:tall?22:30,h:tall?44:28,tall}); };
+const reset=()=>{ p={x:70,y:FLOOR-27,vy:0,w:48,h:27}; obs=[]; ideas=[]; pop=[]; t=0; speed=3; found=0; lastObs=0; lastIdea=0; scoreEl.textContent=0;
+  bubbles=Array.from({length:18},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()<.3?3:2,v:.3+Math.random()*.6})); };
+const swim=()=>{ if(state==="over"){ reset(); state="run"; return; } if(state==="ready") state="run"; if(state==="run") p.vy=-6.2; };
+const spawnObs=()=>{ const r=Math.random();
+  if(r<.4) obs.push({k:"weed",x:W+10,w:18,h:34+Math.floor(Math.random()*3)*10});
+  else if(r<.7) obs.push({k:"rock",x:W+10,w:34,h:20});
+  else obs.push({k:"jelly",x:W+10,w:24,h:26,y0:40+Math.random()*60,ph:Math.random()*6}); };
+const spawnIdea=()=>ideas.push({x:W+10,y:30+Math.random()*110,ph:Math.random()*6});
+const box_=o=>o.k==="jelly"?{x:o.x,y:o.y0+Math.sin(t/20+o.ph)*12,w:o.w,h:o.h}:{x:o.x,y:FLOOR-o.h,w:o.w,h:o.h};
+const px=(c,x,y,w,h)=>{ g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),w,h); };
 const drawBel=(x,y)=>{ BEL.forEach((r,j)=>{ for(let i=0;i<r.length;i++){ const c=r[i]; if(c===".") continue;
-  g.fillStyle=COL[c]; g.fillRect(Math.round(x+i*S),Math.round(y+j*S),S,S);} }); };
-const drawObs=o=>{ const y=GROUND-o.h; g.fillStyle="#FF004D"; g.fillRect(o.x,y,o.w,o.h);
-  g.fillStyle="#FFF1E8"; for(let k=y+6;k<GROUND-4;k+=6) g.fillRect(o.x+4,k,o.w-8,2);
-  g.fillStyle="#FFEC27"; g.font="8px 'Press Start 2P',monospace"; g.textAlign="center"; g.fillText("R2",o.x+o.w/2,y-5); };
-const draw=()=>{ g.fillStyle="#1D2B53"; g.fillRect(0,0,W,H);
-  stars.forEach(s=>{ g.fillStyle="#5F574F"; g.fillRect(Math.round(s.x),Math.round(s.y),s.s,s.s); });
-  g.fillStyle="#29ADFF"; g.fillRect(0,GROUND,W,3); g.fillStyle="#29366F"; g.fillRect(0,GROUND+3,W,H-GROUND-3);
-  for(let x=(-t*speed)%24;x<W;x+=24){ g.fillStyle="#5F574F"; g.fillRect(x,GROUND+12,10,3); }
-  obs.forEach(drawObs); drawBel(p.x,p.y);
-  g.textAlign="center"; g.font="12px 'Press Start 2P',monospace";
-  if(state==="ready"){ g.fillStyle="#FFEC27"; g.fillText("PRESS SPACE OR TAP TO START",W/2,80); }
-  if(state==="over"){ g.fillStyle="#FF004D"; g.font="20px 'Press Start 2P',monospace"; g.fillText("REJECTED!",W/2,70);
-    g.fillStyle="#FFF1E8"; g.font="10px 'Press Start 2P',monospace"; g.fillText("Reviewer 2 got you. SPACE to resubmit",W/2,100); } };
-const step=()=>{ if(state==="run"){ t++; speed=5+Math.min(t/600,5);
-    p.vy+=0.6; p.y+=p.vy; if(p.y>GROUND-p.h){ p.y=GROUND-p.h; p.vy=0; }
-    stars.forEach(s=>{ s.x-=speed*.15; if(s.x<0) s.x=W; });
-    if(t-last>Math.max(48,95-t/40) && Math.random()<.04+(t-last>120?1:0)){ spawn(); last=t; }
+  px(COL[c], x+(r.length-1-i)*S, y+j*S, S, S);} }); };               // mirrored: faces right
+const drawObs=o=>{ const b=box_(o);
+  if(o.k==="weed"){ for(let y=b.y;y<FLOOR;y+=6){ const off=Math.round(Math.sin((y+t)/8)*3); px("#008751",b.x+4+off,y,10,6); px("#00E436",b.x+6+off,y,4,4);} }
+  else if(o.k==="rock"){ px("#5F574F",b.x,b.y+6,b.w,b.h-6); px("#5F574F",b.x+6,b.y,b.w-12,6); px("#83769C",b.x+8,b.y+4,8,4); }
+  else { px("#FF77A8",b.x+3,b.y,b.w-6,4); px("#FF77A8",b.x,b.y+4,b.w,9); px("#FFCCAA",b.x+5,b.y+5,4,3);
+    for(let i=0;i<4;i++){ const wig=Math.round(Math.sin(t/6+i)*2); px("#FF77A8",b.x+2+i*6+wig,b.y+13,2,10+(i%2)*3);} } };
+const drawIdea=d=>{ const y=d.y+Math.sin(t/15+d.ph)*5;
+  g.fillStyle="rgba(255,236,39,.18)"; g.fillRect(d.x-6,y-6,24,26);
+  px("#FFEC27",d.x+3,y,6,2); px("#FFEC27",d.x+1,y+2,10,8); px("#FFF1E8",d.x+3,y+3,2,3); px("#FFEC27",d.x+3,y+10,6,2);
+  px("#C2C3C7",d.x+3,y+12,6,2); px("#83769C",d.x+4,y+14,4,2); };
+const draw=()=>{ const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,"#1E5A8A"); gr.addColorStop(1,"#0B1E3F"); g.fillStyle=gr; g.fillRect(0,0,W,H);
+  g.fillStyle="rgba(255,241,232,.05)"; for(let i=0;i<4;i++){ const x=((i*190-t*.4)%(W+200)+W+200)%(W+200)-100; g.beginPath(); g.moveTo(x,0); g.lineTo(x+40,0); g.lineTo(x+110,FLOOR); g.lineTo(x+60,FLOOR); g.fill(); }
+  bubbles.forEach(b=>{ g.strokeStyle="rgba(194,195,199,.55)"; g.strokeRect(Math.round(b.x),Math.round(b.y),b.r,b.r); });
+  px("#FFCCAA",0,FLOOR,W,H-FLOOR); for(let x=(-t*speed)%20;x<W;x+=20) px("#AB8E73",x,FLOOR+8,6,3);
+  ideas.forEach(drawIdea); obs.forEach(drawObs); drawBel(p.x,p.y);
+  pop.forEach(q=>{ g.fillStyle=`rgba(255,236,39,${q.a})`; g.font="10px 'Press Start 2P',monospace"; g.textAlign="center"; g.fillText("+1 IDEA!",q.x,q.y); });
+  g.textAlign="center";
+  if(state==="ready"){ g.fillStyle="#FFEC27"; g.font="12px 'Press Start 2P',monospace"; g.fillText("DIVE IN! PRESS SPACE OR TAP",W/2,70);
+    g.fillStyle="#FFF1E8"; g.font="9px 'Press Start 2P',monospace"; g.fillText("Collect ideas, dodge jellyfish & seaweed",W/2,96); }
+  if(state==="over"){ g.fillStyle="rgba(11,30,63,.82)"; g.fillRect(70,28,W-140,116);
+    g.fillStyle="#FFEC27"; g.font="13px 'Press Start 2P',monospace";
+    g.fillText(found?`YOU FOUND ${found} IDEA${found>1?"S":""}!`:"NO IDEAS YET...",W/2,60);
+    g.fillStyle="#FFF1E8"; g.font="9px 'Press Start 2P',monospace";
+    g.fillText(found?"Time to go back and write the paper!":"The sea is deep. Keep exploring!",W/2,90);
+    g.fillStyle="#29ADFF"; g.fillText("SPACE / TAP to dive again",W/2,120); } };
+const hit=(a,b,m=6)=>a.x+m<b.x+b.w && a.x+a.w-m>b.x && a.y+m<b.y+b.h && a.y+a.h-m>b.y;
+const step=()=>{ if(state==="run"){ t++; speed=3+Math.min(t/900,3);
+    p.vy=Math.min(p.vy+0.32,5); p.y+=p.vy; if(p.y>FLOOR-p.h){ p.y=FLOOR-p.h; p.vy=0; } if(p.y<4){ p.y=4; p.vy=0; }
+    bubbles.forEach(b=>{ b.y-=b.v; b.x-=speed*.2; if(b.y<-4){ b.y=H; b.x=Math.random()*W; } if(b.x<0) b.x=W; });
+    if(t-lastObs>Math.max(70,130-t/30) && Math.random()<.05){ spawnObs(); lastObs=t; }
+    if(t-lastIdea>60 && Math.random()<.03){ spawnIdea(); lastIdea=t; }
     obs.forEach(o=>o.x-=speed); obs=obs.filter(o=>o.x+o.w>-5);
-    const m=6; for(const o of obs){ if(p.x+m<o.x+o.w && p.x+p.w-m>o.x && p.y+p.h-m>GROUND-o.h){ state="over";
-      if(score>hi){ hi=score; store.set(hi); hiEl.textContent=hi; } break; } }
-    if(state==="run" && t%6===0){ score++; scoreEl.textContent=score; } }
+    ideas.forEach(d=>d.x-=speed); ideas=ideas.filter(d=>{ const db={x:d.x-2,y:d.y+Math.sin(t/15+d.ph)*5-2,w:16,h:20};
+      if(hit(p,db,2)){ found++; scoreEl.textContent=found; pop.push({x:d.x,y:d.y,a:1}); return false; } return d.x>-20; });
+    pop.forEach(q=>{ q.y-=.6; q.a-=.02; }); pop=pop.filter(q=>q.a>0);
+    for(const o of obs){ if(hit(p,box_(o))){ state="over"; if(found>hi){ hi=found; store.set(hi); hiEl.textContent=hi; } break; } } }
   draw(); raf=requestAnimationFrame(step); };
 const key=e=>{ if(box.hidden) return;
   if(e.key==="Escape"){ e.preventDefault(); close(); return; }
-  if(!game.hidden && (e.key===" "||e.key==="ArrowUp"||e.key==="w")){ e.preventDefault(); if(state==="ready") state="run"; else jump(); } };
-const play=()=>{ splash.hidden=true; game.hidden=false; reset(); state="ready"; scoreEl.textContent=0;
-  cancelAnimationFrame(raf); document.fonts.load("12px 'Press Start 2P'").finally(()=>{ raf=requestAnimationFrame(step); }); cv.focus?.(); };
+  if(!game.hidden && (e.key===" "||e.key==="ArrowUp"||e.key==="w")){ e.preventDefault(); swim(); } };
+const play=()=>{ splash.hidden=true; game.hidden=false; reset(); state="ready";
+  cancelAnimationFrame(raf); document.fonts.load("12px 'Press Start 2P'").finally(()=>{ raf=requestAnimationFrame(step); }); };
 const open=(withSplash=true)=>{ box.hidden=false; if(withSplash){ splash.hidden=false; game.hidden=true; box.querySelector(".arc-play").focus(); } else play(); };
 const close=()=>{ box.hidden=true; cancelAnimationFrame(raf); state="idle"; };
-cv.addEventListener("pointerdown",e=>{ e.preventDefault(); if(state==="ready") state="run"; else jump(); });
+cv.addEventListener("pointerdown",e=>{ e.preventDefault(); swim(); });
 box.querySelector(".arc-play").addEventListener("click",play);
 box.querySelector(".arc-site").addEventListener("click",close);
 box.querySelector(".arc-x").addEventListener("click",close);
