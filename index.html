@@ -13,26 +13,26 @@
 <meta property="og:description" content="Ph.D. candidate in Economics, University at Albany, SUNY. Health and public economics.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 /* Palette: white ground, near-black ink, one chambray blue taken from the shirt in the portrait. */
 :root{
 --sand:#FFFFFF;--paper:#F4F4F2;--line:#E1E1DC;
 --sky:#FFFFFF;--sky-soft:#F4F4F2;--lake:#365C88;--tint:#E4ECF5;
 --ink:#161616;--mute:#5E625F;
---r:10px;--serif:Georgia,"Times New Roman",serif;--sans:"Instrument Sans",system-ui,sans-serif}
+--r:10px;--serif:"Newsreader",Georgia,serif;--display:"Instrument Serif",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:var(--lake);text-underline-offset:3px;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--lake);outline-offset:3px}
-h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.005em;line-height:1.1;margin:0}
+h1,h2,h3,h4{font-family:var(--display);font-weight:400;letter-spacing:0;line-height:1.1;margin:0}
 .wrap{max-width:1080px;margin:0 auto}
 .band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,20px)}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--sand);border-bottom:1px solid var(--line);padding-inline:max(5vw,20px)}
 nav .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;min-height:60px}
-nav .home{font:500 20px/1 var(--serif);color:var(--ink);background:none;border:0;padding:0;letter-spacing:-.01em}
+nav .home{font:400 23px/1 var(--display);color:var(--ink);background:none;border:0;padding:0;letter-spacing:0}
 nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 28px;margin:0;padding:10px 0}
 nav ul button{font:500 15px var(--sans);background:none;border:0;padding:6px 0;color:var(--mute);border-bottom:2px solid transparent}
 nav ul button:hover{color:var(--ink)}
@@ -43,7 +43,7 @@ nav ul button[aria-current=page]{color:var(--ink);border-bottom-color:var(--lake
 .hero{background:var(--sky);border-bottom:1px solid var(--line);padding-block:clamp(36px,5vw,64px);padding-inline:max(5vw,20px)}
 .hgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .photo{display:block;width:clamp(130px,13vw,190px);aspect-ratio:677/945;height:auto;object-fit:cover;border-radius:var(--r)}
-.hero h1{font-size:clamp(40px,5.4vw,60px);font-weight:400;letter-spacing:-.015em;line-height:1.05}
+.hero h1{font-size:clamp(46px,6.2vw,72px);font-weight:400;letter-spacing:-.015em;line-height:1.05}
 .role{margin:10px 0 0;font-size:clamp(17px,1.6vw,20px);font-weight:500}
 .hfields{margin:8px 0 0;font-size:15px;color:var(--mute)}
 .aff{margin:2px 0 0;font-size:clamp(17px,1.6vw,20px)}
@@ -127,7 +127,7 @@ nav ul button[aria-current=page]::after{transform:scaleX(1)}
 #retroBtn:hover,#retroBtn:focus-visible{opacity:1;filter:none}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1D2B53;color:#FFEC27;font:12px/1.4 "Press Start 2P",monospace;padding:12px 16px;border:3px solid #FFF1E8;box-shadow:4px 4px 0 #000;transition:opacity .2s,transform .2s;z-index:20;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-html.retro{--sand:#1D2B53;--paper:#29366F;--line:#5F574F;--sky:#1D2B53;--sky-soft:#29366F;--lake:#29ADFF;--tint:#29366F;--ink:#FFF1E8;--mute:#C2C3C7;--r:0px;--serif:"Press Start 2P",monospace;--sans:"VT323",monospace}
+html.retro{--sand:#1D2B53;--paper:#29366F;--line:#5F574F;--sky:#1D2B53;--sky-soft:#29366F;--lake:#29ADFF;--tint:#29366F;--ink:#FFF1E8;--mute:#C2C3C7;--r:0px;--serif:"Press Start 2P",monospace;--display:"Press Start 2P",monospace;--sans:"VT323",monospace}
 html.retro body{font-size:22px;line-height:1.25;-webkit-font-smoothing:none}
 html.retro h1,html.retro h2,html.retro h3,html.retro h4,html.retro nav .home{letter-spacing:0;line-height:1.4}
 html.retro .hero h1{font-size:clamp(24px,3.6vw,40px);color:#FFEC27;text-shadow:4px 4px 0 #FF004D}
