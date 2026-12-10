@@ -182,6 +182,19 @@ html.retro #playBtn{display:inline-block}
 @media(max-width:600px){.clist li{flex-direction:column;gap:2px}.clist .cw{text-align:left}}
 html.retro .clist .cn{font-size:13px;line-height:1.7}
 html.retro .clist,html.retro .clist li{border-color:var(--line);border-style:dashed}
+.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.q{margin:0;background:var(--paper);border-radius:var(--r);padding:22px 22px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.q blockquote{margin:0;font-family:var(--serif);font-size:17px;line-height:1.5}
+.q figcaption{color:var(--mute);font-size:13.5px}
+.quotes.q2x2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:860px){.quotes,.quotes.q2x2{grid-template-columns:minmax(0,1fr)}}
+html.retro .q{border:3px solid var(--ink);box-shadow:4px 4px 0 #000}
+html.retro .q blockquote{font-size:11px;line-height:1.8}
+.qbig{margin:20px 0 0;background:var(--tint);border-radius:var(--r);padding:clamp(26px,4vw,44px) clamp(24px,4.5vw,52px)}
+.qbig blockquote{margin:0;font-family:var(--serif);font-size:clamp(19px,1.9vw,23px);line-height:1.5;max-width:62ch}
+.qbig figcaption{margin-top:18px;color:var(--mute);font-size:14px}
+html.retro .qbig{border:3px solid var(--ink);box-shadow:4px 4px 0 #000}
+html.retro .qbig blockquote{font-size:12px;line-height:1.9}
 </style>
 </head>
 <body>
@@ -267,6 +280,15 @@ html.retro .clist,html.retro .clist li{border-color:var(--line);border-style:das
 <li><span class="cn">Development Economics</span><span class="cw">Winter 2027 (online)</span></li>
 </ul>
 <p class="cat">All courses taught at the University at Albany, SUNY.</p>
+
+<h3 class="sub">What students say</h3>
+<div class="quotes q2x2">
+<figure class="q"><blockquote>“You made the subject far more enjoyable than I ever expected… You explained the material clearly and thoughtfully, and your passion for teaching really showed.”</blockquote><figcaption>Student, Principles of Economics, Fall 2025 · via UAlbany’s <a href="https://www.albany.edu/teaching-and-learning/services/thank-your-teacher" target="_blank" rel="noopener">Thank Your Teacher</a></figcaption></figure>
+<figure class="q"><blockquote>“Professor Hyoshin is always open to questions and reaching out to students in class to make sure we know the ‘why’ to the teaching topic. She explains in depth in office hours and is always supportive.”</blockquote><figcaption>Student, Principles of Economics, Fall 2025</figcaption></figure>
+<figure class="q"><blockquote>“The graphs she drew out and the examples she used in class were very helpful in trying to understand the material. Very willing to help us to improve our grades.”</blockquote><figcaption>Student, Principles of Economics, Spring 2026</figcaption></figure>
+<figure class="q"><blockquote>“She knew us all, gave great (and sometimes tough which is good) feedback, and was always responsive and helpful. I have no doubt that she will be a wonderful professor.”</blockquote><figcaption>Student, Industrial Organization (TA), Spring 2025</figcaption></figure>
+</div>
+
 
 <h3 class="sub">Teaching assistant</h3>
 <ul class="ta">
